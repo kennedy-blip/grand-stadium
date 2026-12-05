@@ -17,7 +17,7 @@
 <script setup>
 import { computed, onMounted, onBeforeUnmount, ref } from "vue";
 import { useGameStore } from "./stores/game.js";
-import { passBall, shootBall } from "./engines/matchEngine.js";
+import { passBall, shootBall, updateTeamAI } from "./engines/matchEngine.js";
 import StadiumCanvas from "./components/StadiumCanvas.vue";
 import MatchHud from "./components/MatchHud.vue";
 import VirtualStick from "./components/VirtualStick.vue";
@@ -35,6 +35,7 @@ function frame(now){const dt=Math.min(.04,(now-(last||now))/1000);last=now;
     const sprint=keys.has(" ") && p.stamina>5;const speed=sprint?8.2:5.4;p.x=Math.max(-51,Math.min(51,p.x+input.x*speed*dt));p.z=Math.max(-32,Math.min(32,p.z+input.z*speed*dt));p.stamina=Math.max(0,Math.min(100,p.stamina+(sprint?-dt*5:dt*1.1)));
     if(input.x||input.z){const dx=game.match.ball.position.x-p.x,dz=game.match.ball.position.z-p.z;if(Math.hypot(dx,dz)<1.8){game.match.ball.position.x=p.x+input.x*.7;game.match.ball.position.z=p.z+input.z*.7;}}
   }
+  if(!game.match.paused) updateTeamAI(game.match,dt,p?.id ?? 5);
   if(game.autoPlay && p && !game.match.paused && Math.random()<.025){shootBall(game.match,p,18,Math.random()*.25-.12);}
   game.tick(dt);raf=requestAnimationFrame(frame);
 }
