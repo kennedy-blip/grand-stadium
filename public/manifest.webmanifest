@@ -1,0 +1,10 @@
+{
+  "name": "Grand Stadium World Football",
+  "short_name": "Grand Stadium",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#06110d",
+  "theme_color": "#07110e",
+  "description": "An immersive 3D world football experience.",
+  "icons": []
+}
