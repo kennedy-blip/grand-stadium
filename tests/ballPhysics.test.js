@@ -35,3 +35,15 @@ test("player movement respects pitch bounds", () => {
   assert.ok(player.x <= 51);
   assert.ok(player.stamina < 100);
 });
+
+import { updateTeamAI } from "../src/engines/matchEngine.js";
+
+test("team AI updates the other players without leaving pitch bounds", () => {
+  const match = createMatch();
+  seedTeams(match);
+  updateTeamAI(match, 1 / 30, 5);
+  assert.equal(match.players.length, 22);
+  assert.ok(match.players.every(player => player.x >= -51 && player.x <= 51));
+  assert.ok(match.players.every(player => player.z >= -32 && player.z <= 32));
+  assert.equal(match.players.find(player => player.id === 5).x, match.players[5].x);
+});
