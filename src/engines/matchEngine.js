@@ -60,3 +60,47 @@ export function updateMatch(match, dt) {
   if (match.clock >= 240 && match.half === 1) { match.half = 2; match.clock = 0; match.events.unshift({ type: "HALF TIME", time: 0 }); }
   if (match.clock >= 240 && match.half === 2) { match.status = "FULL TIME"; match.paused = true; }
 }
+export function updateTeamAI(match, dt, userPlayerId = 5) {
+  const ball = match.ball.position;
+  for (const player of match.players) {
+    if (player.id === userPlayerId) continue;
+    const ownGoal = player.team === 0 ? -52.5 : 52.5;
+    const attackingDirection = player.team === 0 ? 1 : -1;
+    let targetX = (player.team === 0 ? -1 : 1) * (27 - (player.id % 4) * 8);
+    let targetZ = (player.id % 11 - 5) * 5.3;
+    if (player.role === "GK") {
+      targetX = clamp(ball.x * 0.35, -3.2, 3.2);
+      targetZ = ownGoal + (player.team === 0 ? 4 : -4);
+    } else {
+      const teammates = match.players.filter(other => other.team !== player.team);
+      const nearestOpponent = teammates.reduce((best, other) => {
+        const distance = Math.hypot(other.x - player.x, other.z - player.z);
+        return distance < best.distance ? { player: other, distance } : best;
+      }, { player: null, distance: Infinity });
+      const nearestToBall = match.players.filter(other => other.team === player.team && other.role !== "GK")
+        .reduce((best, other) => {
+          const distance = Math.hypot(other.x - ball.x, other.z - ball.z);
+          return distance < best.distance ? { player: other, distance } : best;
+        }, { player: null, distance: Infinity });
+      if (nearestToBall.player?.id === player.id) {
+        targetX = ball.x;
+        targetZ = ball.z;
+      } else if (nearestOpponent.distance < 7) {
+        targetX += (ball.x - targetX) * 0.22;
+        targetZ += (ball.z - targetZ) * 0.22;
+      } else {
+        targetZ += attackingDirection * 2.5;
+      }
+    }
+    const dx = targetX - player.x, dz = targetZ - player.z;
+    const distance = Math.hypot(dx, dz);
+    const speed = player.role === "GK" ? 4.2 : 3.7;
+    if (distance > 0.4) {
+      const step = Math.min(distance, speed * Math.min(dt, 0.04));
+      player.x += dx / distance * step;
+      player.z += dz / distance * step;
+    }
+    player.x = clamp(player.x, -51, 51);
+    player.z = clamp(player.z, -32, 32);
+  }
+}
