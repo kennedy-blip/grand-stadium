@@ -1,4 +1,4 @@
-name: Grand Stadium Flutter-free Android Build
+name: Grand Stadium Web and Android Build
 on:
   push:
     branches: [main]
@@ -6,7 +6,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
   web-build:
     name: Web production build
@@ -16,8 +16,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
       - run: npm install
+      - run: npm test
       - run: npm run build
       - name: Enforce zero TypeScript
         run: |
