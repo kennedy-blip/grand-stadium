@@ -50,8 +50,8 @@ export function updateMatch(match, dt) {
   match.clock += fixed;
   const p = match.ball.position;
   if (Math.abs(p.z) > 52.5 && Math.abs(p.x) < 3.66 && p.y < 2.44) {
-    if (p.z < 0) match.score.away++; else match.score.home++;
-    match.events.unshift({ type: "GOAL", time: match.clock });
+    if (p.z < 0) match.score.home++; else match.score.away++;
+    match.events.unshift({ type: "GOAL", team: p.z < 0 ? "HOME" : "AWAY", time: match.clock });
     match.ball = createBall(0, 0.11, 0);
     match.players.forEach((pl, i) => { pl.x = (i < 11 ? -1 : 1) * (27 - (i % 4) * 8); pl.z = (i % 11 - 5) * 5.3; });
   } else if (Math.abs(p.z) > 54 || Math.abs(p.x) > 35) {
