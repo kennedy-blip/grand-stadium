@@ -1,0 +1,6 @@
+{
+  "appId": "com.grandstadium.app",
+  "appName": "Grand Stadium",
+  "webDir": "dist",
+  "server": { "androidScheme": "https" }
+}
