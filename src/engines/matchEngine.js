@@ -5,7 +5,7 @@ export function createMatch() {
     ball: createBall(0, 0.11, 0), players: [],
     score: { home: 0, away: 0 }, clock: 0, half: 1,
     status: "LIVE", possession: "HOME", events: [],
-    selected: 0, paused: false, mode: "QUICK MATCH"
+    selected: 5, paused: false, mode: "QUICK MATCH"
   };
 }
 export function seedTeams(match) {
